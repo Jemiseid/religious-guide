@@ -56,10 +56,10 @@ npm run smoke     # jsdom ሙከራ — ሁሉንም መንገድ ያረጋግ�
 
 - **እውነተኛ Firebase Email/Password**፦ Sign Up (ተመዝገብ)፣ Log In (ግባ) እና Logout (ውጣ) በራስላይ ባለው ቅጽ፤ የአማርኛ ስህተት መልዕክቶች እና የይለፍ ቃል አሳይ/ደብቅ (👁 eye toggle) አሉት።
 - **localStorage auth የለም**፦ የይለፍ ቃል ወይም ቶከን በ localStorage አይቀመጥም፤ የማረጋገጫው ስርዓት በ Firebase Auth ላይ ብቻ ነው።
-- **Firestore cloud sync**፦ የንባብ ሂደት (በየክፍሉ ያየኋቸው ክፍሎች %)፣ መጽሐፍ ምልክቶች (🔖) እና የፈተና ውጤቶች በ `users/{uid}` ሰነድ ይቀመጣሉ። ውቅር በ `.env.example` ውስጥ ይገለጻል — እውነተኛ ቁልፎችን በ `index.html` ውስጥ ባለው `window.__FIREBASE_CONFIG__` ወይም በ `src/js/firebase-config.js` ውስጥ ያስቀምጡ (በ git ላይ እውነተኛ ቁልፍ አይቀመጥም)፤ የደኅነት ሕግጋት በ `firestore.rules` ውስጥ ናቸው።
+- **Firestore cloud sync**፦ የንባብ ሂደት (በየክፍሉ ያየኋቸው ክፍሎች %)፣ መጽሐፍ ምልክቶች (🔖) እና የፈተና ውጤቶች በ `users/{uid}` ሰነድ ይቀመጣሉ። የደኅነት ሕግጋት በ `firestore.rules` ውስጥ ናቸው።
 - ውቅሩ ካልተሟላ መተግበሪያው እንደ «እንግዳ» ይሰራል፦ ንባብ፣ ምልክቶች እና ውጤቶች በአካባቢዎ ብቻ ይቀመጣሉ።
 
-ለማዋቀር፦ Firebase ፕሮጀክት ይፍጠሩ → Authentication → Email/Password ንቁ → Firestore Database ፍጠሩ → `firestore.rules` ን ይለጥፉ → እሴቶቹን `.env.example` ተከትሎ ያስገቡ።
+> ⭐ **ለባለቤቱ፦ ደረጃ በደረጃ መመሪያው በ [`FIREBASE-SETUP.md`](FIREBASE-SETUP.md) ውስጥ ነው (~10 ደቂቃ)**፦ ፕሮጀክት ፍጠር → Email/Password ንቃ → Firestore + `firestore.rules` → የቁልፎቹን አንድ መስመር በ `index.html` ውስጥ (`window.__FIREBASE_CONFIG__`፤ በ Vercel Environment Variables ብቻ በቂ አይደለም — ጣቢያው build-አልባ ነው) → commit/push → Vercel በራሱ ያሰማራል → የሙከራ መለያ ይፈትሹ። የቁልፎች ስሞች በ `.env.example` ውስጥ ናቸው።
 
 ## Offline-First PWA
 
