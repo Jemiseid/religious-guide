@@ -1,6 +1,6 @@
 {
   "name": "makan-zuhur-research-guide",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "መካነ ዙሁር — የሃይማኖት፣ የፍልስፍና እና የስነ-መለኮት ጥናት መምሪያ (ነቪል ጎዳርድ፣ ጀይላኒ፣ ኢብኑ አረቢ)። GitHub + Vercel ብቻ።",
   "type": "module",

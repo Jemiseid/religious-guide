@@ -107,5 +107,81 @@ await sleep(150);
   if (!bar) failures += 1;
 }
 
+// PWA + Firebase Auth ቅጽ + offline-first Library (ምልክት/ሂደት/ውጤት)
+{
+  const badge = window.document.getElementById('offline-badge');
+  if (!badge) { failures += 1; console.error('✗ #offline-badge የለም'); }
+  else console.log(`✓ offline ምልክት አለ (state=${badge.dataset.state || '?'})`);
+
+  const manifestLink = window.document.querySelector('link[rel="manifest"]');
+  if (!manifestLink || !manifestLink.getAttribute('href').includes('manifest.webmanifest')) {
+    failures += 1; console.error('✗ manifest ግንኙነት የለም');
+  } else console.log('✓ manifest.webmanifest ተገናኝቷል');
+
+  const openBtn = window.document.getElementById('auth-open-btn');
+  openBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  await sleep(20);
+  const modal = window.document.getElementById('auth-modal');
+  const passwordInput = window.document.getElementById('auth-password');
+  const eyeBtn = window.document.querySelector('[data-eye-for="auth-password"]');
+  if (!modal || modal.hidden) { failures += 1; console.error('✗ የማረጋገጫ ቅጽ አልተከፈተም'); }
+  else console.log('✓ የማረጋገጫ ቅጽ ተከፍቷል');
+
+  const beforeType = passwordInput.type;
+  eyeBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  console.log(`eye toggle: ${beforeType} → ${passwordInput.type}`);
+  if (passwordInput.type === beforeType) failures += 1;
+  eyeBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+
+  // ስህት ኢሜል → የአማርኛ ስህተት መልዕክት
+  window.document.getElementById('auth-email').value = 'ስህት-ኢሜል';
+  passwordInput.value = '123456';
+  window.document.getElementById('auth-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await sleep(60);
+  const errBox = window.document.getElementById('auth-error');
+  console.log(`የማረጋገጫ ስህተት: "${(errBox.textContent || '').trim()}"`);
+  if (errBox.hidden || !errBox.textContent.includes('ኢሜል')) failures += 1;
+
+  window.document.getElementById('auth-close-btn').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  await sleep(10);
+  if (!modal.hidden) failures += 1;
+
+  // እንግዳ (guest) ምልክት → በአካባቢ + sync queue
+  window.location.hash = '#/neville-goddard';
+  window.dispatchEvent(new window.Event('hashchange'));
+  await sleep(200);
+  const bmBtn = window.document.querySelector('[data-bookmark]');
+  if (!bmBtn) { failures += 1; console.error('✗ የምልክት ቁልፍ የለም'); }
+  else {
+    bmBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    await sleep(40);
+    const lib = JSON.parse(window.localStorage.getItem('makan-zuhur:library:v1') || '{}');
+    const queue = JSON.parse(window.localStorage.getItem('makan-zuhur:sync-queue:v1') || '[]');
+    console.log(`ምልክት: active=${bmBtn.classList.contains('is-active')}፣ bookmarks=${(lib.bookmarks || []).length}፣ queue=${queue.length}፣ badge=${badge.dataset.state || '?'}`);
+    if (!bmBtn.classList.contains('is-active') || !(lib.bookmarks || []).length || !queue.length) failures += 1;
+  }
+
+  // ፈተናውን ሙሉ መልስ → ውጤት ይቀመጣል
+  for (const item of [...window.document.querySelectorAll('.quiz-item')]) {
+    const answer = Number(item.dataset.answer);
+    const btn = item.querySelector(`.quiz-opt[data-opt="${answer}"]`);
+    if (btn) btn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  }
+  await sleep(60);
+  const lib2 = JSON.parse(window.localStorage.getItem('makan-zuhur:library:v1') || '{}');
+  const qr = (lib2.quizResults || {})['neville-goddard'];
+  console.log('የፈተና ውጤት ተቀምጧል:', JSON.stringify(qr || null));
+  if (!qr || qr.score < 1) failures += 1;
+
+  // የእኔ ንባብ ገጽ
+  window.location.hash = '#/library';
+  window.dispatchEvent(new window.Event('hashchange'));
+  await sleep(200);
+  const libHtml = window.document.getElementById('app').innerHTML;
+  if (!libHtml.includes('የእኔ ንባብ') || !libHtml.includes('ምርጥ ውጤት')) {
+    failures += 1; console.error('✗ የእኔ ንባብ ገጽ ምልክት/ውጤት አልያዘም');
+  } else console.log('✓ የእኔ ንባብ ገጽ ምልክት እና የፈተና ውጤት ያሳያል');
+}
+
 console.log(failures ? `\nየሙከራ ስህተቶች: ${failures}` : '\nሁሉም መንገዶች በሚገባ ተሳስረዋል።');
 process.exit(failures ? 1 : 0);

@@ -373,3 +373,97 @@ a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- መግቢያ / መመዝገብ ---------- */
+.auth-area { display: flex; align-items: center; }
+.auth-open-btn { white-space: nowrap; }
+.auth-user-box { display: inline-flex; align-items: center; gap: 0.5rem; }
+.auth-user-box[hidden] { display: none !important; }
+.auth-email { font-size: 0.85rem; color: var(--accent-strong); font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body.auth-open { overflow: hidden; }
+.auth-modal {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center; padding: 1rem;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+  backdrop-filter: blur(4px);
+}
+.auth-modal[hidden] { display: none !important; }
+.auth-card {
+  position: relative; width: min(430px, 100%);
+  background: var(--bg-elev); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-lg); padding: 1.6rem 1.5rem 1.3rem;
+}
+.auth-card h2 { font-family: var(--serif); margin: 0 2rem 1rem 0; font-size: 1.4rem; }
+.auth-close {
+  position: absolute; top: 0.7rem; inset-inline-end: 0.7rem;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--bg-soft); color: var(--ink-soft);
+  font-size: 1.25rem; line-height: 1; cursor: pointer;
+}
+.auth-close:hover { color: var(--danger); border-color: var(--danger); }
+.auth-tabs { display: flex; gap: 0.3rem; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem; margin-bottom: 1.1rem; }
+.auth-tabs button {
+  flex: 1; font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+  border: 0; border-radius: 999px; padding: 0.5rem 1rem;
+  background: transparent; color: var(--ink-soft);
+}
+.auth-tabs button.active { background: var(--accent); color: #fff; }
+.auth-field { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.9rem; }
+.auth-field input {
+  display: block; width: 100%; margin-top: 0.35rem;
+  font: inherit; font-weight: 400; color: var(--ink);
+  background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+}
+.auth-field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.password-field { display: flex; gap: 0.5rem; align-items: stretch; }
+.password-field input { flex: 1; }
+.eye-toggle {
+  font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  margin-top: 0.35rem; padding: 0 0.8rem; white-space: nowrap;
+  background: transparent; color: var(--accent-strong);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--radius-sm);
+}
+.eye-toggle:hover { background: var(--accent-soft); }
+.auth-error {
+  background: var(--danger-soft); color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  border-radius: var(--radius-sm); padding: 0.7rem 0.9rem; font-size: 0.92rem; margin: 0 0 0.9rem;
+}
+.auth-error[hidden] { display: none; }
+.auth-submit { width: 100%; justify-content: center; }
+.auth-submit:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.auth-note { font-size: 0.85rem; color: var(--ink-mute); margin: 1rem 0 0; }
+
+/* ---------- Offline ምልክት ---------- */
+.offline-badge {
+  position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+  z-index: 85; max-width: calc(100vw - 2rem); text-align: center;
+  font-size: 0.88rem; font-weight: 600;
+  padding: 0.55rem 1.1rem; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-strong);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: var(--shadow-lg);
+}
+.offline-badge[data-state="offline"] { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.offline-badge[hidden] { display: none !important; }
+
+/* ---------- መጽሐፍ ምልክት እና የንባብ ሂደት ---------- */
+.qa-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem; }
+.bookmark-btn { white-space: nowrap; flex-shrink: 0; }
+.bookmark-btn.is-active { background: var(--accent); color: #fff; border-color: transparent; }
+.read-progress { margin-top: 0.8rem; max-width: 520px; }
+.read-progress-track { height: 8px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--line); overflow: hidden; }
+.read-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 999px; transition: width 0.3s ease; }
+.read-progress-label { font-size: 0.85rem; color: var(--ink-mute); margin-top: 0.35rem; display: block; }
+.library-list { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.library-list li { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+.library-list a { color: var(--accent-strong); font-weight: 600; text-decoration: none; }
+.library-list a:hover { text-decoration: underline; }
+
+@media (max-width: 760px) {
+  .auth-email { display: none; }
+  .auth-open-btn { padding: 0.4rem 0.7rem; font-size: 0.85rem; }
+}

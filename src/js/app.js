@@ -4,9 +4,27 @@
 import { currentRoute, onRoute, navigate } from './router.js';
 import { initTheme } from './theme.js';
 import { initProgress, highlightNav, toggleMobileNav } from './progress.js';
+import {
+  getLibrary, isBookmarked, markVisited, pendingCount,
+  pullCloud, recordQuizResult, setSyncUser, toggleBookmark, flushQueue,
+} from './cloud-sync.js';
+import { onAuthUser } from './auth.js';
+import { initAuthUI, openAuthModal } from './auth-ui.js';
+import { initPwa, updateOfflineBadge } from './pwa.js';
 
 const app = document.getElementById('app');
 const cache = new Map();
+let pendingSection = '';
+let readingObserver = null;
+
+const FIGURE_TITLES = {
+  'neville-goddard': 'ነቪል ጎዳርድ',
+  'abdul-qadir-jilani': 'ሸይኽ አብዱልቃድር ጀይላኒ',
+  'ibn-arabi': 'ኢብኑ አረቢ',
+  synthesis: 'ምንም ግራ መጋባት አይቀርም',
+  method: 'የጥናት ዘዴ',
+  library: 'የእኔ ንባብ',
+};
 let siteData = null;
 let stats = { sections: 0, questions: 0, quizzes: 0, notes: 0 };
 
@@ -65,6 +83,89 @@ function exampleBlock(ex) {
   </div>`;
 }
 
+function bookmarkButton(slug, sectionId, title) {
+  const id = `${slug}#${sectionId}`;
+  const active = isBookmarked(id);
+  return `<button type="button" class="btn btn-ghost btn-small bookmark-btn ${active ? 'is-active' : ''}"
+    data-bookmark="${esc(id)}" data-slug="${esc(slug)}" data-section="${esc(sectionId)}" data-title="${esc(title || '')}"
+    aria-pressed="${active}" aria-label="መጽሐፍ ምልክት">${active ? '🔖 ምልክት ተደርጓል' : '🔖 ምልክት አድርግ'}</button>`;
+}
+
+function readingProgressHtml(slug) {
+  const p = (getLibrary().progress || {})[slug];
+  if (!p || !Number(p.percent)) return '';
+  const pct = Math.min(100, Number(p.percent || 0));
+  return `<div class="read-progress" aria-label="የንባብ ሂደት ${pct}%">
+    <div class="read-progress-track"><div class="read-progress-fill" style="width:${pct}%"></div></div>
+    <span class="read-progress-label">የንባብ ሂደት፦ ${pct}% ተጠናቋል</span>
+  </div>`;
+}
+
+function renderMyReading() {
+  const lib = getLibrary();
+  const pending = pendingCount();
+  const bookmarks = (lib.bookmarks || [])
+    .map(
+      (b) => `<li><a href="#/${esc(b.slug)}" data-goto-section="${esc(b.sectionId || '')}">${esc(FIGURE_TITLES[b.slug] || b.slug)} — ${esc(b.title || b.id)}</a><span class="tag">ምልክት</span></li>`
+    )
+    .join('');
+  const progressRows = Object.entries(lib.progress || {})
+    .filter(([, p]) => p && Number(p.percent) > 0)
+    .map(([slug, p]) => `<li><a href="#/${esc(slug)}">${esc(FIGURE_TITLES[slug] || slug)}</a>
+      <span class="read-progress" style="margin:0;flex:1;min-width:140px"><span class="read-progress-track" style="display:block"><span class="read-progress-fill" style="display:block;width:${Math.min(100, Number(p.percent || 0))}%"></span></span></span>
+      <span class="tag solid">${esc(String(p.percent))}%</span></li>`)
+    .join('');
+  const quizRows = Object.entries(lib.quizResults || {})
+    .map(([slug, q]) => `<li><a href="#/${esc(slug)}">${esc(FIGURE_TITLES[slug] || slug)}</a><span class="tag ok">ምርጥ ውጤት ${esc(String(q.best))} / ${esc(String(q.total))}</span></li>`)
+    .join('');
+
+  return `
+    <section class="section" id="my-reading">
+      <div class="section-head">
+        <span class="kicker">የእኔ ንባብ</span>
+        <h2>ምልክቶች፣ ሂደት እና የፈተና ውጤቶች</h2>
+        <p>እዚህ ያሉት ሁሉ በመጀመሪያ በመሣሪያዎ ላይ ይቀመጣሉ፤ በመስመር ላይ ሲሆኑ ወዲያው ወደ ደመና ይመሳሰላሉ።</p>
+      </div>
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>መጽሐፍ ምልክቶች</h3>
+          ${bookmarks ? `<ul class="library-list">${bookmarks}</ul>` : '<p>ገና ምንም ምልክት የለም። በየክፍሉ ያለውን «🔖 ምልክት አድርግ» ይጫኑ።</p>'}
+        </div>
+        <div class="card">
+          <h3>የንባብ ሂደት</h3>
+          ${progressRows ? `<ul class="library-list">${progressRows}</ul>` : '<p>ገና የጀመሩት ክፍል የለም። አንድን ክፍል ክፍተው ያንብቡ።</p>'}
+        </div>
+        <div class="card">
+          <h3>የፈተና ውጤቶች</h3>
+          ${quizRows ? `<ul class="library-list">${quizRows}</ul>` : '<p>ገና ፈተና የጨረሱበት ክፍል የለም። ከታች ካለው ፈተና ጀምሩ።</p>'}
+        </div>
+      </div>
+      <div class="cta">
+        ${pending > 0
+          ? `<span class="tag gold">${pending} ለውጥ ወደ ደመና በመላክ ላይ</span>`
+          : '<span class="tag ok">ሁሉም ለውጦች ተመሳስለዋል</span>'}
+        <button type="button" class="btn btn-ghost btn-small" data-open-auth="login">በመለያ ግባ — πανዴ መሣሪያ ላይ ለማመሳሰል</button>
+        <a class="btn btn-ghost btn-small" href="#/library">ሙሉ የእኔ ንባብ ገጽ</a>
+      </div>
+    </section>`;
+}
+
+function renderLibraryPage() {
+  return `
+    <header class="page-head">
+      <span class="eyebrow">የእኔ ንባብ</span>
+      <h1>ምልክቶች፣ ሂደት እና ውጤቶች</h1>
+      <p class="subtitle">በአካባቢዎ የተቀመጡት እና (መለያ ካሎት) በደመና የተመሳሰሉት የንባብዎ ታሪክ እዚህ ነው። በመስመር ውጭም ሁሉ ይከፈታል።</p>
+    </header>
+    ${renderMyReading()}
+    <section class="section">
+      <div class="cta">
+        <a class="btn btn-primary" href="#/neville-goddard">ወደ ንባብ ተመለስ</a>
+        <button type="button" class="btn btn-ghost" data-open-auth="signup">አዲስ መለያ ፍጠር</button>
+      </div>
+    </section>`;
+}
+
 /* ------------------------------------------------------------------ */
 /* መነሻ ገጽ                                                           */
 /* ------------------------------------------------------------------ */
@@ -106,6 +207,8 @@ function renderHome(site) {
         <a class="btn btn-ghost" href="#/method">የጥናት ዘዴ</a>
       </div>
     </section>
+
+    ${renderMyReading()}
 
     <section class="section">
       <div class="section-head">
@@ -177,7 +280,10 @@ function renderFigure(d) {
   const sections = (d.sections || [])
     .map(
       (s) => `<section class="qa" id="${esc(s.id)}">
-        <span class="qa-label">ጥያቄ</span>
+        <div class="qa-head-row">
+          <span class="qa-label">ጥያቄ</span>
+          ${bookmarkButton(d.slug || '', s.id, s.heading)}
+        </div>
         <h2>${esc(s.heading)}</h2>
         ${s.lead ? `<p class="lead">${s.lead}</p>` : ''}
         ${exampleBlock(s.example)}
@@ -216,6 +322,7 @@ function renderFigure(d) {
       <h1>${esc(d.title)}</h1>
       <p class="subtitle">${esc(d.subtitle || '')}</p>
       <div class="life">${(d.life || []).map((x) => `<span class="tag solid">${esc(x)}</span>`).join('')}</div>
+      ${readingProgressHtml(d.slug || '')}
     </header>
 
     <section class="section" id="overview">
@@ -292,7 +399,7 @@ function renderQuiz(quiz) {
     .join('');
 }
 
-function initQuiz() {
+function initQuiz(slug) {
   app.querySelectorAll('.quiz-item').forEach((item) => {
     const opts = [...item.querySelectorAll('.quiz-opt')];
     const explain = item.querySelector('.quiz-explain');
@@ -306,16 +413,68 @@ function initQuiz() {
           if (idx === correct) b.classList.add('correct');
           else if (idx === picked) b.classList.add('wrong');
         });
+        item.classList.add('answered');
         if (explain) explain.hidden = false;
         const scoreEl = app.querySelector('[data-score]');
         if (scoreEl) {
           const correctCount = app.querySelectorAll('.quiz-opt.correct').length;
           const total = app.querySelectorAll('.quiz-item').length;
           scoreEl.innerHTML = `ትክክል ሐሳብ፡ <strong>${correctCount}</strong> / ${total}`;
+          // ፈተናው ሲጠናቀቅ ውጤቱ በአካባቢ ይቀመጣል፤ መስመር ላይ ሲሆኑ ወደ ደመና ይመሳሰላል
+          const answered = app.querySelectorAll('.quiz-item.answered').length;
+          if (slug && answered === total) recordQuizResult(slug, correctCount, total);
         }
       });
     });
   });
+}
+
+function bindBookmarks() {
+  app.querySelectorAll('[data-bookmark]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const { active } = toggleBookmark({
+        id: btn.dataset.bookmark,
+        slug: btn.dataset.slug,
+        sectionId: btn.dataset.section,
+        title: btn.dataset.title,
+      });
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+      btn.textContent = active ? '🔖 ምልክት ተደርጓል' : '🔖 ምልክት አድርግ';
+    });
+  });
+}
+
+function bindOpenAuthButtons() {
+  app.querySelectorAll('[data-open-auth]').forEach((el) => {
+    if (el.dataset.bound) return;
+    el.dataset.bound = 'true';
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      openAuthModal(el.dataset.openAuth || 'login');
+    });
+  });
+}
+
+function observeReading(slug) {
+  if (readingObserver) { readingObserver.disconnect(); readingObserver = null; }
+  if (!slug) return;
+  const sections = [...app.querySelectorAll('.qa[id]')].filter((s) => s.id);
+  if (!sections.length) return;
+  const total = sections.length;
+  if (typeof IntersectionObserver === 'undefined') {
+    sections.forEach((s) => markVisited(slug, s.id, total));
+    return;
+  }
+  readingObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) markVisited(slug, en.target.id, total);
+      });
+    },
+    { threshold: 0.35 }
+  );
+  sections.forEach((s) => readingObserver.observe(s));
 }
 
 /* ------------------------------------------------------------------ */
@@ -346,7 +505,7 @@ function renderSynthesis(d) {
     .join('');
   const qas = (d.sections || [])
     .map(
-      (s) => `<section class="qa"><span class="qa-label">ጥያቄ</span><h2>${esc(s.heading)}</h2>${paragraphs(s.answer)}${bullets(s.bullets)}</section>`
+      (s) => `<section class="qa" id="${esc(s.id || '')}"><div class="qa-head-row"><span class="qa-label">ጥያቄ</span>${bookmarkButton(d.slug || 'synthesis', s.id || '', s.heading)}</div><h2>${esc(s.heading)}</h2>${paragraphs(s.answer)}${bullets(s.bullets)}</section>`
     )
     .join('');
 
@@ -413,25 +572,38 @@ async function render(route) {
   app.innerHTML = `<section class="section"><p class="notice">ይዘቱ እየተገኘ ነው…</p></section>`;
 
   let html = '';
+  let quizSlug = null;
   if (route === 'home') {
     if (!siteData) siteData = (await loadData('site')) || {};
     html = renderHome(siteData);
   } else if (route === 'method') {
     if (!siteData) siteData = (await loadData('site')) || {};
     html = renderMethod(siteData);
+  } else if (route === 'library') {
+    html = renderLibraryPage();
   } else if (route === 'synthesis') {
     const d = await loadData('synthesis');
     html = renderSynthesis(d);
+    quizSlug = 'synthesis';
   } else {
     const d = await loadData(route);
     html = renderFigure(d);
+    quizSlug = route;
   }
 
   app.innerHTML = html;
   app.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'auto' });
-  initQuiz();
+  initQuiz(quizSlug);
+  bindBookmarks();
+  bindOpenAuthButtons();
   bindScrollButtons();
+  observeReading(quizSlug);
+  if (pendingSection) {
+    const target = document.getElementById(pendingSection);
+    pendingSection = '';
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   updateFooter();
 }
 
@@ -466,6 +638,32 @@ function boot() {
   booted = true;
   initTheme();
   initProgress();
+  initPwa();
+  initAuthUI();
+
+  // የማረጋገጫ ሁኔታ ሲቀየር፦ የደመና ማመሳሰልን ጀምር/አቁም
+  onAuthUser((user) => {
+    setSyncUser(user);
+    updateOfflineBadge();
+    if (user) {
+      pullCloud()
+        .then(() => flushQueue())
+        .then(() => {
+          updateOfflineBadge();
+          render(currentRoute());
+        })
+        .catch(() => updateOfflineBadge());
+    }
+  });
+  window.addEventListener('online', () => {
+    flushQueue().then(() => updateOfflineBadge());
+  });
+  app.addEventListener('click', (e) => {
+    const link = e.target && typeof e.target.closest === 'function'
+      ? e.target.closest('[data-goto-section]')
+      : null;
+    if (link && link.dataset.gotoSection) pendingSection = link.dataset.gotoSection;
+  });
 
   const navBtn = document.getElementById('nav-toggle');
   navBtn?.addEventListener('click', () => toggleMobileNav());

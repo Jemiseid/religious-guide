@@ -1,0 +1,17 @@
+{
+  "name": "መካነ ዙሁር — የሃይማኖት፣ ፍልስፍናና ስነ-መለኮት ጥናት መምሪያ",
+  "short_name": "መካነ ዙሁር",
+  "description": "ነቪል ጎዳርድ፣ ሸይኽ አብዱልቃድር ጀይላኒ እና ሙህዲኣዲን ኢብኑ አረቢ ላይ የተመሰረተ የአማርኛ ጥልቅ ጥናት — offline ይከፈታል።",
+  "lang": "am",
+  "dir": "ltr",
+  "start_url": "./index.html#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,6 +1,6 @@
 // የማሰሳ መስመር — hash ላይ የተመሰረተ አውድ (SPA routing)
 
-const KNOWN = ['home', 'neville-goddard', 'abdul-qadir-jilani', 'ibn-arabi', 'synthesis', 'method'];
+const KNOWN = ['home', 'neville-goddard', 'abdul-qadir-jilani', 'ibn-arabi', 'synthesis', 'method', 'library'];
 
 export function currentRoute() {
   const raw = (location.hash || '#/').replace(/^#\/?/, '').replace(/\/+$/, '');
