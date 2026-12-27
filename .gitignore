@@ -1,0 +1,23 @@
+# አጥሮት / አግድም፦ ይህ ፕሮጀክት በ Netlify አይተናገድም።
+# Netlify ፋይሎችና ማናቸውም ግንኙነቶች በፍጹም እዚህ አይገኙም።
+
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+.env
+.env.local
+.env.*.local
+.vercel
+.vercelignore
+dist/
+build/
+coverage/
+.cache/
+*.log
+
+# የአሳሽ/አክሲስ መዝገቦች
+.idea/
+.vscode/
+*.swp
