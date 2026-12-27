@@ -52,14 +52,31 @@ npm run smoke     # jsdom ሙከራ — ሁሉንም መንገድ ያረጋግ�
 - እያንዳንዱ ሀሳብ በመጀመሪያ በግልጽ ምሳሌ ይታያል፤ ከዚያ በጥያቄና መልስ ውስጥ ወደ ጥልቅ ምርምርና የመጻሕፍት ማጣቀሻ ይገባል።
 - የአጻጻፍ ዘይቤ ወይም የሜታ-መግቢያ ቃላት አይጠቀሙም።
 
+## Firebase መግቢያ እና የደመና ማመሳሰል (Auth + Firestore)
+
+- **እውነተኛ Firebase Email/Password**፦ Sign Up (ተመዝገብ)፣ Log In (ግባ) እና Logout (ውጣ) በራስላይ ባለው ቅጽ፤ የአማርኛ ስህተት መልዕክቶች እና የይለፍ ቃል አሳይ/ደብቅ (👁 eye toggle) አሉት።
+- **localStorage auth የለም**፦ የይለፍ ቃል ወይም ቶከን በ localStorage አይቀመጥም፤ የማረጋገጫው ስርዓት በ Firebase Auth ላይ ብቻ ነው።
+- **Firestore cloud sync**፦ የንባብ ሂደት (በየክፍሉ ያየኋቸው ክፍሎች %)፣ መጽሐፍ ምልክቶች (🔖) እና የፈተና ውጤቶች በ `users/{uid}` ሰነድ ይቀመጣሉ። ውቅር በ `.env.example` ውስጥ ይገለጻል — እውነተኛ ቁልፎችን በ `index.html` ውስጥ ባለው `window.__FIREBASE_CONFIG__` ወይም በ `src/js/firebase-config.js` ውስጥ ያስቀምጡ (በ git ላይ እውነተኛ ቁልፍ አይቀመጥም)፤ የደኅነት ሕግጋት በ `firestore.rules` ውስጥ ናቸው።
+- ውቅሩ ካልተሟላ መተግበሪያው እንደ «እንግዳ» ይሰራል፦ ንባብ፣ ምልክቶች እና ውጤቶች በአካባቢዎ ብቻ ይቀመጣሉ።
+
+ለማዋቀር፦ Firebase ፕሮጀክት ይፍጠሩ → Authentication → Email/Password ንቁ → Firestore Database ፍጠሩ → `firestore.rules` ን ይለጥፉ → እሴቶቹን `.env.example` ተከትሎ ያስገቡ።
+
+## Offline-First PWA
+
+- `manifest.webmanifest` + አይኮኖች (192/512) እና root ላይ `sw.js` Service Worker አሉ።
+- Service Worker የ app shell (HTML/CSS/JS)፣ የጥናት ይዘቱን (ነቪል ጎዳርድ፣ ጀይላኒ፣ ኢብኑ አረቢ፣ «ምንም ግራ መጋባት አይቀርም»፣ site/method) እና የአማርኛና የዓረብኛ ቅርጸ-ቁምፊዎችን (Google Fonts runtime cache) offline እንዲከፈቱ ያደርጋል።
+- በመስመር ውጭ ጊዜ የገጽታ ታች በኩል **Offline ምልክት** ይታያል፤ በዚያ ጊዜ የተደረጉ ለውጦች (ምልክት/ሂደት/ውጤት) ወደ **online sync queue** ይገባሉ፤ መስመር ሲመለስ በራስ ሰር ወደ Firestore ይመሳሰላሉ።
+
 ## የአረጋግጥ ደረጃ
 
 `npm run validate` የሚያረጋግጠው፡
 
 1. ሁሉም `data/*.json` ፋይል የሚሰረት (0 ስህተት)።
-2. ሁሉም `src/**/*.js` ፋይል የ `node --check` ውጤት (0 ስህተት)።
+2. ሁሉም `src/**/*.js` ፋይል እና `sw.js` የ `node --check` ውጤት (0 ስህተት)።
 3. ምንም የ Netlify ፋይል/ግንኙነት የለም።
-4. `vercel.json` SPA rewrite አለው።
+4. `vercel.json` SPA rewrite አለው፤ `sw.js`/`manifest`/`data`/`src` አይቀመጥም (rewrite አይያዝም)።
+5. PWA፦ `manifest.webmanifest` + አይኮኖች + የ `sw.js` precache (የጥናት ይዘት + ቅርጸ-ቁምፊዎች)።
+6. Firebase፦ `.env.example` መመሪያ አለ፤ `auth.js` እውነተኛ Sign Up/Log In/Logout አለው፤ በ localStorage የይለፍ ቃል/ቶከን auth የለም።
 
 ## ፍቃᅵ
 
