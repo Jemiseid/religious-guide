@@ -1,0 +1,27 @@
+{
+  "name": "makan-zuhur-research-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "መካነ ዙሁር — የሃይማኖት፣ የፍልስፍና እና የስነ-መለኮት ጥናት መምሪያ (ነቪል ጎዳርድ፣ ጀይላኒ፣ ኢብኑ አረቢ)። GitHub + Vercel ብቻ።",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 4173 --bind 0.0.0.0",
+    "validate": "node scripts/validate.js",
+    "smoke": "node scripts/smoke.mjs",
+    "deploy": "echo 'ማስጀርባው በራስሰር በተገናኙ የጂተኸብ/ቨርሴል መንገዶች ይከናወናል።'"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  },
+  "keywords": [
+    "ሃይማኖት",
+    "ፍልስፍና",
+    "ስነ-መለኮት",
+    "ስፊሲቲ",
+    "ነቪል ጎዳርድ",
+    "ጀይላኒ",
+    "ኢብኑ አረቢ",
+    "አማርኛ"
+  ],
+  "license": "MIT"
+}

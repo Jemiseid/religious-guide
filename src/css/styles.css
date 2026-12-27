@@ -1,0 +1,375 @@
+/* ==========================================================================
+   መካነ ዙሁር — የሃይማኖት፣ ፍልስፍናና ስነ-መለኮት ጥናት መምሪያ
+   የቀን / ሌሊት ገጽታ፣ የሂደት ማሳያ፣ responsive ዲዛይን
+   ========================================================================== */
+
+:root {
+  --bg: #f7f4ee;
+  --bg-elev: #fffdf8;
+  --bg-soft: #efe9df;
+  --ink: #22271f;
+  --ink-soft: #4b5248;
+  --ink-mute: #6b7268;
+  --line: #e3dccf;
+  --accent: #0f766e;
+  --accent-strong: #0b5a54;
+  --accent-soft: #d9efec;
+  --gold: #b4832a;
+  --gold-soft: #f4e7cd;
+  --danger: #b42318;
+  --danger-soft: #fbe7e5;
+  --ok: #1a7f37;
+  --ok-soft: #e2f3e6;
+  --shadow: 0 1px 2px rgba(31, 39, 31, 0.05), 0 8px 24px rgba(31, 39, 31, 0.06);
+  --shadow-lg: 0 12px 40px rgba(31, 39, 31, 0.14);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --max: 1120px;
+  --serif: "Noto Serif Ethiopic", "Noto Sans Ethiopic", "Nyala", "Abyssinica SIL", serif;
+  --sans: "Noto Sans Ethiopic", "Noto Serif Ethiopic", "Nyala", "Abyssinica SIL", sans-serif;
+  --arabic: "Amiri", "Noto Naskh Arabic", "Scheherazade New", serif;
+  --header-h: 68px;
+}
+
+html[data-theme="dark"] {
+  --bg: #0e1211;
+  --bg-elev: #161c1a;
+  --bg-soft: #1d2422;
+  --ink: #ece7dd;
+  --ink-soft: #c3beb3;
+  --ink-mute: #94918a;
+  --line: #2a3330;
+  --accent: #2dd4bf;
+  --accent-strong: #5eead4;
+  --accent-soft: #10312d;
+  --gold: #e0b25f;
+  --gold-soft: #2c2415;
+  --danger: #f4938a;
+  --danger-soft: #3a1714;
+  --ok: #6ee7a0;
+  --ok-soft: #12291a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body.no-motion { scroll-behavior: auto; }
+body.no-motion *, body.no-motion *::before, body.no-motion *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+.wrap { width: min(100% - 2.4rem, var(--max)); margin-inline: auto; }
+
+/* ---------- የሂደት ማሳያ ---------- */
+#progress-track {
+  position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 60;
+  background: transparent;
+}
+#progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transition: width 0.1s linear;
+}
+
+/* ---------- ራስ ላይ ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  min-height: var(--header-h);
+  display: flex; align-items: center; gap: 1rem;
+  padding-block: 0.5rem;
+}
+.brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--ink); }
+.brand-mark { color: var(--accent); display: grid; place-items: center; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-title { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; }
+.brand-sub { font-size: 0.72rem; color: var(--ink-mute); letter-spacing: 0.01em; }
+
+.main-nav { display: flex; gap: 0.25rem; margin-inline-start: auto; flex-wrap: wrap; }
+.main-nav a {
+  text-decoration: none; color: var(--ink-soft);
+  padding: 0.42rem 0.7rem; border-radius: 999px;
+  font-size: 0.92rem; font-weight: 500; white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.main-nav a:hover { background: var(--bg-soft); color: var(--ink); }
+.main-nav a.active { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+
+.nav-toggle {
+  display: none; margin-inline-start: auto;
+  width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg-elev); cursor: pointer; padding: 0;
+  place-items: center; gap: 4px;
+}
+.nav-toggle span { display: block; width: 18px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 0.2s ease, opacity 0.2s ease; }
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+.theme-toggle {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink-soft);
+  cursor: pointer; display: grid; place-items: center;
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); transform: rotate(12deg); }
+.theme-icon { display: none; }
+html[data-theme="light"] .theme-icon-moon { display: block; }
+html[data-theme="dark"] .theme-icon-sun { display: block; }
+
+/* ---------- ጀርባ ርዕስ ---------- */
+.hero { padding: clamp(2.2rem, 6vw, 4.2rem) 0 clamp(1.4rem, 3vw, 2.4rem); }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em;
+  color: var(--accent-strong); background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 1.1rem;
+}
+.hero h1 {
+  font-family: var(--serif); font-size: clamp(1.9rem, 5vw, 3.2rem);
+  line-height: 1.2; margin: 0 0 1rem; letter-spacing: -0.01em;
+}
+.hero h1 .accent { color: var(--accent); }
+.hero p.lead { font-size: clamp(1rem, 2.2vw, 1.18rem); color: var(--ink-soft); max-width: 62ch; margin: 0 0 1.6rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+/* ---------- አጠቃላይ ካርዶች ---------- */
+.section { padding: clamp(1.4rem, 3vw, 2.6rem) 0; }
+.section-head { margin-bottom: 1.4rem; }
+.section-head .kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.section-head h2 { font-family: var(--serif); font-size: clamp(1.4rem, 3vw, 2rem); margin: 0.3rem 0 0.4rem; }
+.section-head p { color: var(--ink-soft); margin: 0; max-width: 70ch; }
+
+.grid { display: grid; gap: 1.1rem; }
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+.card {
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.25rem 1.35rem; box-shadow: var(--shadow);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+a.card { text-decoration: none; color: inherit; display: block; }
+a.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.card h3 { font-family: var(--serif); margin: 0 0 0.5rem; font-size: 1.18rem; }
+.card p { margin: 0 0 0.6rem; color: var(--ink-soft); font-size: 0.96rem; }
+.card p:last-child { margin-bottom: 0; }
+.card .card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+.card .num { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; color: var(--accent); opacity: 0.85; }
+
+.tag {
+  display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
+  padding: 0.16rem 0.55rem; border-radius: 999px;
+  background: var(--bg-soft); color: var(--ink-soft); border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tag.solid { background: var(--accent-soft); color: var(--accent-strong); border-color: transparent; }
+.tag.gold { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+.tag.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+
+/* ---------- ጥያቄ → መልስ ---------- */
+.qa { border-top: 1px solid var(--line); padding: clamp(1.6rem, 4vw, 2.6rem) 0; }
+.qa:first-of-type { border-top: 0; }
+.qa-label { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; color: var(--accent-strong); }
+.qa-label::before { content: ""; width: 22px; height: 2px; background: var(--accent); border-radius: 2px; }
+.qa h2 {
+  font-family: var(--serif); font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+  margin: 0.55rem 0 0.9rem; line-height: 1.25;
+}
+.qa .lead { font-size: 1.05rem; color: var(--ink-soft); max-width: 74ch; margin: 0 0 1.2rem; }
+.qa p { max-width: 76ch; }
+.qa ul { max-width: 76ch; padding-inline-start: 1.3rem; margin: 0.8rem 0 1.1rem; }
+.qa li { margin: 0.45rem 0; }
+.qa li::marker { color: var(--accent); }
+.qa strong { color: var(--ink); }
+.qa em { color: var(--ink-soft); }
+
+.example {
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line));
+  background: linear-gradient(180deg, var(--gold-soft), color-mix(in srgb, var(--gold-soft) 55%, var(--bg-elev)));
+  border-radius: var(--radius); padding: 1.1rem 1.25rem; margin: 0 0 1.3rem;
+  position: relative;
+}
+.example::before {
+  content: "ምሳሌ"; position: absolute; top: -0.62rem; inset-inline-start: 1.1rem;
+  background: var(--gold); color: #fff; font-size: 0.72rem; font-weight: 700;
+  padding: 0.12rem 0.6rem; border-radius: 999px; letter-spacing: 0.05em;
+}
+.example h4 { font-family: var(--serif); margin: 0.35rem 0 0.5rem; font-size: 1.05rem; }
+.example p { margin: 0 0 0.5rem; color: var(--ink); max-width: 76ch; }
+.example p:last-child { margin-bottom: 0; }
+.example .ar { font-family: var(--arabic); }
+
+/* ---------- ማጣቀሻ ---------- */
+.cites { margin: 1.2rem 0 0; padding: 1rem 1.15rem; background: var(--bg-soft); border-radius: var(--radius-sm); border: 1px solid var(--line); }
+.cites-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; color: var(--ink-mute); margin-bottom: 0.5rem; }
+.cites ul { margin: 0; padding-inline-start: 1.1rem; }
+.cites li { margin: 0.35rem 0; font-size: 0.92rem; color: var(--ink-soft); }
+.cites li strong { color: var(--ink); }
+.cites li .ar { font-family: var(--arabic); font-size: 1.02em; }
+
+/* ---------- ኖቶች ---------- */
+.notes-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); }
+.note-card {
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.1rem 1.2rem; box-shadow: var(--shadow);
+}
+.note-card .note-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.7rem; margin-bottom: 0.55rem; }
+.note-card h4 { font-family: var(--serif); margin: 0; font-size: 1.05rem; line-height: 1.35; }
+.note-card p { margin: 0 0 0.55rem; font-size: 0.94rem; color: var(--ink-soft); }
+.note-card p:last-child { margin-bottom: 0; }
+.note-card .note-cite { font-size: 0.84rem; color: var(--ink-mute); border-top: 1px dashed var(--line); padding-top: 0.5rem; margin-top: 0.6rem; }
+.note-card .note-cite strong { color: var(--ink-soft); }
+
+/* ---------- ፈተና ---------- */
+.quiz-list { display: grid; gap: 1rem; }
+.quiz-item { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; box-shadow: var(--shadow); }
+.quiz-item .quiz-q { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; margin: 0 0 0.8rem; }
+.quiz-opts { display: grid; gap: 0.5rem; }
+.quiz-opt {
+  text-align: start; font: inherit; font-size: 0.95rem; cursor: pointer;
+  background: var(--bg-soft); color: var(--ink); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 0.6rem 0.8rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.quiz-opt:hover { border-color: var(--accent); }
+.quiz-opt .opt-key { font-weight: 700; color: var(--accent); margin-inline-end: 0.5rem; }
+.quiz-opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.quiz-opt:disabled { cursor: default; }
+.quiz-explain { margin-top: 0.7rem; font-size: 0.9rem; color: var(--ink-soft); border-inline-start: 3px solid var(--accent); padding-inline-start: 0.7rem; }
+.quiz-explain[hidden] { display: none; }
+.quiz-score { font-size: 0.9rem; color: var(--ink-mute); margin-bottom: 0.9rem; }
+.quiz-score strong { color: var(--accent-strong); }
+
+/* ---------- ሌሎች ተዛማጅ ነገሮች ---------- */
+.page-head { padding: clamp(2rem, 5vw, 3.2rem) 0 clamp(1rem, 2.5vw, 1.6rem); }
+.page-head .eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+.page-head h1 { font-family: var(--serif); font-size: clamp(1.8rem, 4.5vw, 2.8rem); margin: 0.4rem 0 0.5rem; line-height: 1.18; }
+.page-head .subtitle { font-size: 1.05rem; color: var(--ink-soft); max-width: 70ch; margin: 0; }
+.page-head .life { margin-top: 0.7rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.prose { max-width: 76ch; }
+.prose p { margin: 0 0 1rem; }
+.prose h3 { font-family: var(--serif); font-size: 1.25rem; margin: 1.6rem 0 0.6rem; }
+.prose ul { padding-inline-start: 1.3rem; }
+.prose li { margin: 0.4rem 0; }
+
+.terms { display: grid; gap: 0.8rem; grid-template-columns: repeat(3, 1fr); }
+.term {
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+}
+.term .term-am { font-weight: 700; font-family: var(--serif); }
+.term .term-ar { font-family: var(--arabic); font-size: 1.15rem; color: var(--accent-strong); direction: rtl; unicode-bidi: isolate; display: block; }
+.term .term-def { font-size: 0.9rem; color: var(--ink-soft); margin-top: 0.3rem; }
+
+.ar { font-family: var(--arabic); direction: rtl; unicode-bidi: isolate; }
+[lang="ar"] { font-family: var(--arabic); direction: rtl; unicode-bidi: isolate; }
+
+/* ---------- ማጠቃለያ ---------- */
+.converge { display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); }
+.boundary {
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
+  background: color-mix(in srgb, var(--danger-soft) 45%, var(--bg-elev));
+  border-radius: var(--radius); padding: 1.1rem 1.25rem;
+}
+.boundary h4 { font-family: var(--serif); margin: 0 0 0.5rem; color: var(--danger); font-size: 1.05rem; }
+.boundary p { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--ink-soft); }
+.boundary p:last-child { margin-bottom: 0; }
+.fix-card { border-inline-start: 4px solid var(--accent); }
+.fix-card .fix-before { color: var(--danger); }
+.fix-card .fix-after { color: var(--ok); font-weight: 600; }
+
+.cta {
+  display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center;
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: var(--radius); padding: 1.2rem 1.35rem; margin-top: 1.5rem;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: none;
+  font-weight: 600; font-size: 0.95rem; padding: 0.6rem 1.1rem; border-radius: 999px;
+  border: 1px solid transparent; cursor: pointer; font-family: inherit;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-strong); transform: translateY(-1px); }
+.btn-ghost { background: transparent; color: var(--accent-strong); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.btn-ghost:hover { background: var(--accent-soft); }
+.btn-small { padding: 0.4rem 0.85rem; font-size: 0.88rem; }
+
+/* ---------- ግባ ---------- */
+.site-footer { border-top: 1px solid var(--line); margin-top: 3rem; padding: 2rem 0 2.4rem; background: var(--bg-soft); }
+.footer-inner { display: flex; flex-direction: column; gap: 0.6rem; }
+.footer-brand { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+.footer-brand strong { font-family: var(--serif); font-size: 1.1rem; }
+.footer-brand span { color: var(--ink-mute); font-size: 0.9rem; }
+.footer-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; color: var(--ink-mute); font-size: 0.85rem; }
+.footer-note { color: var(--ink-mute); font-size: 0.82rem; max-width: 76ch; }
+
+/* ---------- ማስጎሪያ / ማስታወሻ ---------- */
+.notice {
+  border: 1px solid var(--gold); background: var(--gold-soft); color: var(--ink);
+  border-radius: var(--radius-sm); padding: 0.9rem 1.1rem; font-size: 0.94rem; margin: 1rem 0;
+}
+.notice strong { color: var(--gold); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+  .terms { grid-template-columns: repeat(2, 1fr); }
+  .notes-grid { grid-template-columns: 1fr; }
+  .converge { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .nav-toggle { display: grid; }
+  .main-nav {
+    position: absolute; inset-inline: 0; top: 100%;
+    flex-direction: column; gap: 0.15rem;
+    background: var(--bg-elev); border-bottom: 1px solid var(--line);
+    padding: 0.6rem 1.2rem 1rem; margin: 0;
+    display: none;
+    box-shadow: var(--shadow-lg);
+  }
+  .main-nav.open { display: flex; }
+  .main-nav a { padding: 0.7rem 0.9rem; border-radius: 10px; font-size: 1rem; }
+  .header-inner { position: relative; }
+  .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; }
+  .terms { grid-template-columns: 1fr; }
+  .brand-sub { display: none; }
+  .hero-actions .btn { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
